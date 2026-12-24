@@ -13,7 +13,7 @@ preview or `npm test` to build and check the homepage. The source is in
 
 ## Hosting
 
-The Pages project uses `npm run build:pages` with output directory
+The [Bayou Pages project](https://bayou-bartholomew.pages.dev/) uses `npm run build:pages` with output directory
 `dist/client`. The build renders the single homepage using the production
 Vinext bundle and checks the referenced local files. No server-side bindings
 are needed at runtime. Extend the exporter before adding more routes or
