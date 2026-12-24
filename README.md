@@ -1,125 +1,39 @@
-# vinext-starter
+# Bayou Bartholomew
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Cloudflare Pages builds the public site from this repository. Push or merge to
+`main` to publish. The Cloudflare Pages check on the commit shows the build
+status and deployment URL. A failed build leaves the previous deployment live.
+Use a branch for work that should stay off the production domains.
 
-## Prerequisites
+## Build locally
 
-- Node.js `>=22.13.0`
+Use the Node version in `.node-version`. Run `npm ci`, then `npm run dev` to
+preview or `npm test` to build and check the homepage. The source is in
+`app/` and static files are in `public/`.
 
-## Quick Start
+## Hosting
 
-```bash
-npm install
-npm run dev
-npm run build
-```
+The Pages project uses `npm run build:pages` with output directory
+`dist/client`. The build renders the single homepage using the production
+Vinext bundle and checks the referenced local files. No server-side bindings
+are needed at runtime. Extend the exporter before adding more routes or
+server-side functionality. Keep credentials out of the repository and public
+output.
 
-This starter does not use `wrangler.jsonc`.
+To roll back, select the previous successful production deployment in
+Cloudflare Pages. Revert the offending change on GitHub before the next push
+to main.
 
-## Included Shape
+## Editing the site
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+Edit the content arrays and markup in `app/page.tsx` and the styles in
+`app/globals.css`. The canoe video is in `public/media/canoe-family.mp4`
+with captions alongside it. Its configuration is in `app/config/media.ts`.
 
-## Workspace Auth Headers
+Donorbox uses `donorboxCampaign` in `app/config/donation.ts`. Configure
+emailed receipts with the processor. The receipt template in the repository
+does not send email. The EIN field is optional. Leave `volunteerFormEndpoint`
+empty for email contact or set it to a working form handler.
 
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
-
-The user ID is stable for the same user on the same Site and different across Sites. Email and name are intended for display or contact purposes.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
-
-## Bayou Bartholomew site — what to edit
-
-The whole public site is one page: `app/page.tsx`, styled by `app/globals.css`.
-Content lives in plain arrays at the top of `page.tsx` (landings, features and
-volunteer interests) — edit those rather than the JSX.
-
-### Things that are deliberately not wired up yet
-
-| What | Where | To finish |
-| --- | --- | --- |
-| Online donations | `app/config/donation.ts` | Set `provider` and `embedUrl`. Until then the donate section shows a "giving opens soon" panel with an email fallback. |
-| Emailed receipts | `app/config/donation.ts` (`receiptTemplate`) | Paste the template into the processor's receipt settings once the account exists. |
-| 501(c)(3) / EIN | `app/config/donation.ts` (`nonprofit`) | Fill in `ein` — it then appears on the donate section automatically. |
-| Volunteer form | `app/config/donation.ts` (`volunteerFormEndpoint`) | Point at a real form handler. Empty = an email contact block instead of a dead form. |
-
-The family canoe video is already in place at `public/media/canoe-family.mp4`,
-wired up through `app/config/media.ts` (720 × 1280, 8s, H.264 + AAC, faststart).
-It renders with controls and no autoplay.
-
-### Known content question
-
-The deck says Bayou Bartholomew is **364 miles**; the site says **359 river
-miles** (matching Arkansas Game & Fish). The site currently keeps 359. Pick one
-and update the fact ribbon and the route strip together.
+The source deck lists 364 miles. The site uses 359 river miles. Keep the
+fact ribbon and route strip consistent if that number changes.
